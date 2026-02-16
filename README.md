@@ -171,6 +171,20 @@ Credentials are auto-discovered from these locations:
 | **OpenRouter** | `$OPENROUTER_API_KEY` environment variable |
 | **Kimi** | `$MOONSHOT_API_KEY` environment variable |
 
+### OpenAI Credential Source Override
+
+By default, `cclimits` reads Codex credentials from `~/.codex/auth.json`.
+
+If you'd like `cclimits` to use OpenCode's active OpenAI credentials instead,
+set this environment variable:
+
+```bash
+export CCLIMITS_OPENAI_AUTH=opencode
+```
+
+This reads from `$XDG_DATA_HOME/opencode/auth.json` (default
+`~/.local/share/opencode/auth.json`).
+
 ## Setup (One-Time)
 
 If credentials are missing, run the corresponding CLI tool to authenticate:

@@ -121,6 +121,35 @@ class TestGetOpenAICredentials:
         assert creds["account_id"] == "test-account-id"
 
     @patch('cclimits.os.environ.get')
+    @patch('cclimits.Path.exists')
+    @patch('cclimits.Path.read_text')
+    def test_opencode_override_oauth(self, mock_read, mock_exists, mock_get):
+        """Test OpenCode auth.json override (OAuth)."""
+
+        def get_side_effect(key):
+            if key == "OPENAI_API_KEY":
+                return None
+            if key == "CCLIMITS_OPENAI_AUTH":
+                return "opencode"
+            if key == "XDG_DATA_HOME":
+                return None
+            return None
+
+        mock_get.side_effect = get_side_effect
+        mock_exists.return_value = True
+        mock_read.return_value = json.dumps({
+            "openai": {
+                "type": "oauth",
+                "access": "test-oc-access",
+                "accountId": "test-oc-account"
+            }
+        })
+
+        creds = get_openai_credentials()
+        assert creds["access_token"] == "test-oc-access"
+        assert creds["account_id"] == "test-oc-account"
+
+    @patch('cclimits.os.environ.get')
     def test_no_credentials(self, mock_get):
         """Test when no OpenAI credentials are found."""
         mock_get.return_value = None

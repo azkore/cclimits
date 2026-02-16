@@ -309,6 +309,30 @@ def get_openai_credentials() -> dict:
     if key := os.environ.get("OPENAI_API_KEY"):
         result["api_key"] = key
 
+    # Optional override: use OpenCode's active OpenAI credentials.
+    # Defaults to Codex-only behavior for backward compatibility.
+    if (os.environ.get("CCLIMITS_OPENAI_AUTH") or "").strip().lower() == "opencode":
+        xdg_data_home = os.environ.get("XDG_DATA_HOME")
+        data_root = Path(xdg_data_home) if xdg_data_home else (Path.home() / ".local" / "share")
+        auth_path = data_root / "opencode" / "auth.json"
+        if auth_path.exists():
+            try:
+                auth = json.loads(auth_path.read_text())
+                oc_openai = auth.get("openai")
+                if isinstance(oc_openai, dict):
+                    if oc_openai.get("type") == "api":
+                        if "api_key" not in result and (key := oc_openai.get("key")):
+                            result["api_key"] = key
+                        return result
+                    if oc_openai.get("type") == "oauth":
+                        if token := oc_openai.get("access"):
+                            result["access_token"] = token
+                        if account_id := oc_openai.get("accountId"):
+                            result["account_id"] = account_id
+                        return result
+            except:
+                pass
+
     # Codex auth file (actual location: ~/.codex/auth.json)
     auth_paths = [
         Path.home() / ".codex" / "auth.json",
